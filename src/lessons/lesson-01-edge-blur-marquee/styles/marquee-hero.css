@@ -1,0 +1,49 @@
+/* Lesson 1: Progressive Edge Blur Marquee styles (migrated from original src/index.css) */
+
+.track {
+  display: flex; /* Line cards up in one horizontal row */
+  width: max-content; /* Fit both copies side by side without wrapping */
+  gap: 1rem; /* Space between each card */
+  animation: scroll var(--marquee-duration, 50s) linear infinite; /* Loop smoothly off the main thread */
+  animation-play-state: var(--marquee-play-state, running);
+}
+
+.marquee-stage:hover .track {
+  animation-play-state: paused;
+}
+
+@keyframes scroll {
+  to {
+    transform: translateX(calc(-50% - 0.5rem)); /* Shift one full copy left */
+  }
+}
+
+.edge-blur {
+  position: absolute;
+  inset-block: 0;
+  width: var(--edge-width, 100px); /* Tall strip on each side */
+  pointer-events: none;
+  z-index: 2; /* Sit on top without blocking clicks */
+}
+
+.edge-blur > span {
+  position: absolute;
+  inset: 0; /* Stack each blur layer identically */
+  -webkit-backdrop-filter: blur(var(--r));
+  backdrop-filter: blur(var(--r)); /* Apply this layer's blur strength */
+  -webkit-mask-image: linear-gradient(var(--dir), transparent var(--s), #000 var(--e));
+  mask-image: linear-gradient(var(--dir), transparent var(--s), #000 var(--e)); /* Fade in */
+}
+
+/* Mobile GPU throttling guardrail from Modern Visual Web Design Roadmap */
+@media (max-width: 768px) and (hover: none) {
+  .edge-blur > span:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}
